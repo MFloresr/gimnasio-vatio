@@ -4,7 +4,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://www.vatiotraining.example',
+  site: 'https://gimnasio-vatio.vercel.app',
   integrations: [sitemap()],
   trailingSlash: 'always',
   build: { format: 'directory' },
