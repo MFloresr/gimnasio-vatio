@@ -1,0 +1,56 @@
+---
+// Botón de modo claro u oscuro: sigue al sistema y, si el visitante lo pulsa, recuerda su elección (clave «tema»).
+---
+
+<button class="tema" type="button" aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro" data-meta-claro="#dcdcd6" data-meta-oscuro="#0b0b0b">
+  <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g class="pesa"><path d="M9.5 21h13"/><rect x="5.2" y="15.5" width="4.3" height="11" rx="1" fill="currentColor"/><rect x="22.5" y="15.5" width="4.3" height="11" rx="1" fill="currentColor"/><path d="M2.4 18v6M29.6 18v6"/></g><g class="astro"><g class="d"><circle cx="16" cy="8" r="3" fill="currentColor" stroke="none"/><path d="M20.6 8.0L22.2 8.0M19.3 11.3L20.4 12.4M16.0 12.6L16.0 14.2M12.7 11.3L11.6 12.4M11.4 8.0L9.8 8.0M12.7 4.7L11.6 3.6M16.0 3.4L16.0 1.8M19.3 4.7L20.4 3.6"/></g><g class="n"><path class="luna"  transform="translate(16 8) scale(1.05)" d="M2.5 -4.33A5 5 0 1 0 2.5 4.33A4.58 4.58 0 0 1 2.5 -4.33Z" fill="currentColor" stroke="none"/></g></g></svg>
+</button>
+
+<style is:global>
+.tema svg { width: 28px; height: 28px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: filter .4s; }
+.tema svg * { transform-box: view-box; }
+.tema .d, .tema .n { transition: opacity .35s ease, transform .55s cubic-bezier(.3,1.5,.5,1); }
+:root[data-es-oscuro='true'] .tema .d { opacity: 0; }
+:root:not([data-es-oscuro='true']) .tema .n { opacity: 0; }
+.tema--pop svg { animation: tema-pop .55s cubic-bezier(.3,1.5,.5,1); }
+@keyframes tema-pop { 0% { transform: scale(.7) rotate(-14deg); } 60% { transform: scale(1.12) rotate(5deg); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tema svg, .tema svg * { transition: none !important; animation: none !important; } }
+
+.tema .pesa { transform: translateY(0); transition: transform .5s cubic-bezier(.3,1.5,.5,1); }
+:root[data-es-oscuro='true'] .tema .pesa { transform: translateY(1.5px); }
+.tema .astro { transition: transform .6s cubic-bezier(.3,1.5,.5,1); }
+:root[data-es-oscuro='true'] .tema .astro { transform: translateY(2px); }
+
+.cabecera .tema { position: relative; color: var(--senal); --tema-acento: var(--senal); --tema-fondo: #0b0b0b; flex: none; }
+.tema:hover svg { transform: rotate(-8deg) scale(1.08); }
+.tema svg { transition: transform .25s, filter .4s; }
+</style>
+
+<script>
+  const raiz = document.documentElement;
+  const boton = document.querySelector<HTMLButtonElement>('.tema');
+  const sistema = window.matchMedia('(prefers-color-scheme: dark)');
+  const esOscuro = () => (raiz.dataset.tema ? raiz.dataset.tema === 'oscuro' : sistema.matches);
+  function pintar() {
+    const oscuro = esOscuro();
+    raiz.dataset.esOscuro = String(oscuro);
+    const texto = oscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro';
+    boton?.setAttribute('aria-label', texto);
+    boton?.setAttribute('title', texto);
+    const color = (oscuro ? boton?.dataset.metaOscuro : boton?.dataset.metaClaro) ?? '';
+    document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => { m.content = color; m.removeAttribute('media'); });
+  }
+  boton?.addEventListener('click', () => {
+    const siguiente = esOscuro() ? 'claro' : 'oscuro';
+    raiz.dataset.tema = siguiente;
+    // Se recuerda la elección solo porque el visitante la ha pedido con el botón.
+    try { localStorage.setItem('tema', siguiente); } catch { /* sin almacenamiento: vale solo en esta visita */ }
+    pintar();
+    boton.classList.remove('tema--pop');
+    void boton.offsetWidth;
+    boton.classList.add('tema--pop');
+  });
+  boton?.addEventListener('animationend', () => boton.classList.remove('tema--pop'));
+  sistema.addEventListener('change', pintar);
+  pintar();
+</script>

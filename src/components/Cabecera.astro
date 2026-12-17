@@ -1,4 +1,5 @@
 ---
+import Tema from './Tema.astro';
 import { menu } from '../lib/sitio';
 interface Props { ruta: string }
 const { ruta } = Astro.props;
@@ -15,6 +16,7 @@ const actual = (href: string) => (ruta === href || (href !== '/' && ruta.startsW
     </nav>
     <div class="cabecera__acciones">
       <a class="btn btn--peq" href="/prueba-gratis/">Semana gratis</a>
+      <Tema />
       <button class="burger" type="button" aria-expanded="false" aria-controls="menu-movil" aria-label="Abrir el menú"><span></span></button>
     </div>
   </div>
